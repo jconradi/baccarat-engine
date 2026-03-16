@@ -71,19 +71,12 @@ class RoadmapGenerator {
                         if (lastItemInResults) {
                             lastItemInResults.ties = _.cloneDeep(tieStack);
                             tieStack = [];
-                            if (lastItemInResults.result.outcome !== gameResult.outcome) {
-                                logicalColumnNumber++;
-                            }
                         }
                     } else if (lastItem.outcome !== gameResult.outcome) {
                         // If this item is different from the outcome of
-                        // the last game then we must place it in another column
-                        // lastItem is not tie so we can clear the tieStack
+                        // the last game then we must place it in another
+                        // column
                         logicalColumnNumber++;
-                        tieStack = [];
-                    } else {
-                        // If this item is the same as the outcome of current game and not a tie, then we must clear the tie stack
-                        tieStack = []
                     }
                 }
 
@@ -270,12 +263,7 @@ class RoadmapGenerator {
      * @return {BigEyeRoad} A new list of derived road items
      */
     bigEyeRoad(bigRoad) {
-        // bigEye generation disabled by local patch: this method currently
-        // returns an empty list to avoid producing incorrect derived results.
-        // NOTE: derivedRoad implementation is still available for other cycles
-        // (smallRoad/cockroachPig). This marker indicates where bigEye was
-        // intentionally disabled for stability.
-        return [];
+        return this.derivedRoad(bigRoad, 1);
     }
 
     /**
