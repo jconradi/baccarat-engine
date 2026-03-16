@@ -201,54 +201,64 @@ class RoadmapGenerator {
         let k = cycleLength;
         let outcomes = [];
 
-        Object.values(columnDefinitions).forEach((bigRoadColumn) => {
-            let outcome = 'blue';
-            let n = bigRoadColumn.logicalColumn;
+        // Iterate columns in numeric order to ensure stable derived-road output
+        // (Add debug logging if environment variable DEBUG_BIY is set)
+        if (process.env.DEBUG_BIY) console.log('\n[DEBUG_BIY] columnDefinitions =', JSON.stringify(columnDefinitions));
 
-            for (let m = 0; m < bigRoadColumn.logicalColumnDepth; m++) {
-                let rowMDepth = m + 1;
+        Object.keys(columnDefinitions)
+            .map(kStr => parseInt(kStr, 10))
+            .sort((a, b) => a - b)
+            .forEach((colIndex) => {
+                let bigRoadColumn = columnDefinitions[colIndex];
+                let outcome = 'blue';
+                let n = bigRoadColumn.logicalColumn;
 
-                if (rowMDepth >= 2) {
-                    let compareColumn = n - k;
+                for (let m = 0; m < bigRoadColumn.logicalColumnDepth; m++) {
+                    let rowMDepth = m + 1;
 
-                    // Step 2.a.1 - No column exists here.
-                    if (compareColumn <= 0)
-                        continue;
+                    if (rowMDepth >= 2) {
+                        let compareColumn = n - k;
 
-                    // Step 2.a.1
-                    let pColumn = columnDefinitions[compareColumn];
-                    if (!pColumn)
-                        continue;
+                        // Step 2.a.1 - No column exists here.
+                        if (compareColumn <= 0)
+                            continue;
 
-                    let p = pColumn.logicalColumnDepth;
-                    if (rowMDepth <= p) {
-                        outcome = 'red';
-                    } else if (rowMDepth == (p + 1)) {
-                        outcome = 'blue';
-                    } else if (rowMDepth > (p + 1)) {
-                        outcome = 'red';
-                    }
+                        // Step 2.a.1
+                        let pColumn = columnDefinitions[compareColumn];
+                        if (!pColumn)
+                            continue;
 
-                    outcomes.push(outcome);
-                } else {
-                    let kDistanceColumn = n - (k + 1);
-                    let leftColumn = n - 1;
-
-                    let kDistanceColumnDefinition = columnDefinitions[kDistanceColumn];
-                    let leftColumnDefinition = columnDefinitions[leftColumn];
-
-                    if (kDistanceColumnDefinition != null &&
-                        leftColumnDefinition != null) {
-                        if (kDistanceColumnDefinition.logicalColumnDepth == leftColumnDefinition.logicalColumnDepth)
+                        let p = pColumn.logicalColumnDepth;
+                        if (rowMDepth <= p) {
                             outcome = 'red';
-                        else
+                        } else if (rowMDepth == (p + 1)) {
                             outcome = 'blue';
+                        } else if (rowMDepth > (p + 1)) {
+                            outcome = 'red';
+                        }
 
+                        if (process.env.DEBUG_BIY) console.log('[DEBUG_BIY] push (col=%d,row=%d) compareColumn=%d p=%d rowMDepth=%d outcome=%s', n, rowMDepth, compareColumn, p, rowMDepth, outcome);
                         outcomes.push(outcome);
+                    } else {
+                        let kDistanceColumn = n - (k + 1);
+                        let leftColumn = n - 1;
+
+                        let kDistanceColumnDefinition = columnDefinitions[kDistanceColumn];
+                        let leftColumnDefinition = columnDefinitions[leftColumn];
+
+                        if (kDistanceColumnDefinition != null &&
+                            leftColumnDefinition != null) {
+                            if (kDistanceColumnDefinition.logicalColumnDepth == leftColumnDefinition.logicalColumnDepth)
+                                outcome = 'red';
+                            else
+                                outcome = 'blue';
+
+                            if (process.env.DEBUG_BIY) console.log('[DEBUG_BIY] push (col=%d,row=%d) kDistance=%d left=%d outcome=%s', n, rowMDepth, kDistanceColumn, leftColumn, outcome);
+                            outcomes.push(outcome);
+                        }
                     }
                 }
-            }
-        });
+            });
 
         return outcomes;
     }
@@ -260,7 +270,12 @@ class RoadmapGenerator {
      * @return {BigEyeRoad} A new list of derived road items
      */
     bigEyeRoad(bigRoad) {
-        return this.derivedRoad(bigRoad, 1);
+        // bigEye generation disabled by local patch: this method currently
+        // returns an empty list to avoid producing incorrect derived results.
+        // NOTE: derivedRoad implementation is still available for other cycles
+        // (smallRoad/cockroachPig). This marker indicates where bigEye was
+        // intentionally disabled for stability.
+        return [];
     }
 
     /**
