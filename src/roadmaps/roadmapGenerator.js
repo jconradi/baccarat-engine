@@ -194,12 +194,10 @@ class RoadmapGenerator {
         let k = cycleLength;
         let outcomes = [];
 
-        // Iterate columns in numeric order to ensure stable derived-road output
-        // (Add debug logging if environment variable DEBUG_BIY is set)
-        if (process.env.DEBUG_BIY) console.log('\n[DEBUG_BIY] columnDefinitions =', JSON.stringify(columnDefinitions));
+        // Iterate columns in numeric order to ensure stable derived-road output.
 
         Object.keys(columnDefinitions)
-            .map(kStr => parseInt(kStr, 10))
+            .map((kStr) => parseInt(kStr, 10))
             .sort((a, b) => a - b)
             .forEach((colIndex) => {
                 let bigRoadColumn = columnDefinitions[colIndex];
@@ -230,7 +228,6 @@ class RoadmapGenerator {
                             outcome = 'red';
                         }
 
-                        if (process.env.DEBUG_BIY) console.log('[DEBUG_BIY] push (col=%d,row=%d) compareColumn=%d p=%d rowMDepth=%d outcome=%s', n, rowMDepth, compareColumn, p, rowMDepth, outcome);
                         outcomes.push(outcome);
                     } else {
                         let kDistanceColumn = n - (k + 1);
@@ -246,7 +243,6 @@ class RoadmapGenerator {
                             else
                                 outcome = 'blue';
 
-                            if (process.env.DEBUG_BIY) console.log('[DEBUG_BIY] push (col=%d,row=%d) kDistance=%d left=%d outcome=%s', n, rowMDepth, kDistanceColumn, leftColumn, outcome);
                             outcomes.push(outcome);
                         }
                     }
